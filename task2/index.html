@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Web Page with File Upload Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base styles and reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header and Navigation (Flexbox) */
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a2a6c;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: #f0f0f0;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        nav a:hover, nav a.active {
+            background: #1a2a6c;
+            color: white;
+        }
+        
+        /* Main Content Layout (CSS Grid) */
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            main {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1a2a6c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section h2 i {
+            font-size: 24px;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+        
+        input:focus, textarea:focus {
+            border-color: #1a2a6c;
+            outline: none;
+            box-shadow: 0 0 5px rgba(26, 42, 108, 0.3);
+        }
+        
+        .error {
+            color: #d9534f;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #15205a;
+        }
+        
+        /* To-Do List Styles */
+        #todo-form {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        #todo-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        #todo-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        #todo-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #todo-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        #todo-list::-webkit-scrollbar-thumb {
+            background: #1a2a6c;
+            border-radius: 4px;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .todo-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .todo-text {
+            flex: 1;
+            word-break: break-word;
+        }
+        
+        .remove-btn {
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: #c9302c;
+        }
+        
+        /* Image Gallery Styles */
+        #gallery-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .file-upload-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #1a2a6c;
+            border-radius: 10px;
+            padding: 30px 20px;
+            background-color: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload-container:hover {
+            background-color: #eef2ff;
+            transform: translateY(-2px);
+        }
+        
+        .file-upload-container i {
+            font-size: 48px;
+            color: #1a2a6c;
+            margin-bottom: 15px;
+        }
+        
+        .file-upload-container p {
+            margin-bottom: 15px;
+            color: #555;
+            text-align: center;
+        }
+        
+        .file-upload-container input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        #gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        #gallery::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #gallery::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        #gallery::-webkit-scrollbar-thumb {
+            background: #1a2a6c;
+            border-radius: 4px;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            aspect-ratio: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .gallery-remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(217, 83, 79, 0.8);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        
+        .gallery-item:hover .gallery-remove-btn {
+            opacity: 1;
+        }
+        
+        .gallery-remove-btn:hover {
+            background: rgba(201, 48, 44, 1);
+            transform: scale(1.1);
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-style: italic;
+            grid-column: 1 / -1;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            padding: 20px;
+            font-size: 14px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .section {
+                padding: 20px;
+            }
+            
+            #todo-form, #gallery-form {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            nav a {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Responsive Web Page</div>
+            <nav>
+                <a href="#" class="active">Home</a>
+                <a href="#">Features</a>
+                <a href="#">Services</a>
+                <a href="#">Contact</a>
+                <a href="#">About</a>
+            </nav>
+        </header>
+        
+        <main>
+            <section class="section" id="form-section">
+                <h2><i class="fas fa-envelope"></i> Contact Form</h2>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your name">
+                        <div class="error" id="name-error">Name is required</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email">
+                        <div class="error" id="email-error">Valid email is required</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" placeholder="Enter subject">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Enter your message"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Submit Form</button>
+                </form>
+            </section>
+            
+            <section class="section" id="todo-section">
+                <h2><i class="fas fa-tasks"></i> To-Do List</h2>
+                <div id="todo-app">
+                    <form id="todo-form">
+                        <input type="text" id="todo-input" placeholder="Add a new task...">
+                        <button type="submit" class="btn">Add Task</button>
+                    </form>
+                    
+                    <ul id="todo-list">
+                        <li class="todo-item">
+                            <span class="todo-text">Create responsive layout</span>
+                            <button class="remove-btn">Remove</button>
+                        </li>
+                        <li class="todo-item">
+                            <span class="todo-text">Implement form validation</span>
+                            <button class="remove-btn">Remove</button>
+                        </li>
+                        <li class="todo-item">
+                            <span class="todo-text">Build dynamic to-do list</span>
+                            <button class="remove-btn">Remove</button>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="section" id="gallery-section">
+                <h2><i class="fas fa-images"></i> Image Gallery</h2>
+                <div id="gallery-app">
+                    <form id="gallery-form">
+                        <div class="file-upload-container">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click or drag images to upload</p>
+                            <p class="small">(Supports JPG, PNG, GIF up to 5MB)</p>
+                            <input type="file" id="file-input" accept="image/*" multiple>
+                        </div>
+                        <button type="button" id="upload-btn" class="btn">Upload Images</button>
+                    </form>
+                    
+                    <div id="gallery">
+                        <div class="gallery-item">
+                            <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" alt="Nature">
+                            <button class="gallery-remove-btn">×</button>
+                        </div>
+                        <div class="gallery-item">
+                            <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&q=80" alt="Mountain">
+                            <button class="gallery-remove-btn">×</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2023 Responsive Web Page. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Form Validation
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let isValid = true;
+            
+            // Validate name
+            const nameInput = document.getElementById('name');
+            const nameError = document.getElementById('name-error');
+            if (nameInput.value.trim() === '') {
+                nameError.style.display = 'block';
+                isValid = false;
+            } else {
+                nameError.style.display = 'none';
+            }
+            
+            // Validate email
+            const emailInput = document.getElementById('email');
+            const emailError = document.getElementById('email-error');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (emailInput.value.trim() === '' || !emailRegex.test(emailInput.value)) {
+                emailError.style.display = 'block';
+                isValid = false;
+            } else {
+                emailError.style.display = 'none';
+            }
+            
+            // If valid, show success message
+            if (isValid) {
+                alert('Form submitted successfully!');
+                this.reset();
+            }
+        });
+        
+        // To-Do List Functionality
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const todoList = document.getElementById('todo-list');
+        
+        todoForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const taskText = todoInput.value.trim();
+            
+            if (taskText) {
+                addTodoItem(taskText);
+                todoInput.value = '';
+                todoInput.focus();
+            }
+        });
+        
+        function addTodoItem(text) {
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+            
+            li.innerHTML = `
+                <span class="todo-text">${text}</span>
+                <button class="remove-btn">Remove</button>
+            `;
+            
+            todoList.appendChild(li);
+            
+            // Add event listener to the remove button
+            li.querySelector('.remove-btn').addEventListener('click', function() {
+                li.remove();
+                checkTodoListEmpty();
+            });
+        }
+        
+        // Add event listeners to existing remove buttons
+        document.querySelectorAll('#todo-list .remove-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.todo-item').remove();
+                checkTodoListEmpty();
+            });
+        });
+        
+        function checkTodoListEmpty() {
+            if (todoList.children.length === 0) {
+                todoList.innerHTML = '<li class="empty-message">No tasks yet. Add some tasks!</li>';
+            }
+        }
+        
+        // Image Gallery Functionality
+        const fileInput = document.getElementById('file-input');
+        const uploadBtn = document.getElementById('upload-btn');
+        const gallery = document.getElementById('gallery');
+        let uploadedFiles = [];
+        
+        // Handle file selection
+        fileInput.addEventListener('change', function(e) {
+            uploadedFiles = Array.from(e.target.files);
+            
+            if (uploadedFiles.length > 0) {
+                uploadBtn.textContent = `Upload ${uploadedFiles.length} Image(s)`;
+            } else {
+                uploadBtn.textContent = 'Upload Images';
+            }
+        });
+        
+        // Handle file upload
+        uploadBtn.addEventListener('click', function() {
+            if (uploadedFiles.length === 0) {
+                alert('Please select images to upload');
+                return;
+            }
+            
+            uploadedFiles.forEach(file => {
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        addImageToGallery(e.target.result);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Reset the file input
+            fileInput.value = '';
+            uploadedFiles = [];
+            uploadBtn.textContent = 'Upload Images';
+        });
+        
+        function addImageToGallery(imageData) {
+            // Create new gallery item
+            const galleryItem = document.createElement('div');
+            galleryItem.className = 'gallery-item';
+            
+            galleryItem.innerHTML = `
+                <img src="${imageData}" alt="Uploaded image">
+                <button class="gallery-remove-btn">×</button>
+            `;
+            
+            gallery.appendChild(galleryItem);
+            
+            // Add event listener to the remove button
+            galleryItem.querySelector('.gallery-remove-btn').addEventListener('click', function() {
+                galleryItem.remove();
+                checkGalleryEmpty();
+            });
+            
+            // Remove empty message if present
+            const emptyMessage = gallery.querySelector('.empty-message');
+            if (emptyMessage) emptyMessage.remove();
+        }
+        
+        // Add event listeners to existing gallery remove buttons
+        document.querySelectorAll('#gallery .gallery-remove-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.gallery-item').remove();
+                checkGalleryEmpty();
+            });
+        });
+        
+        function checkGalleryEmpty() {
+            if (gallery.children.length === 0) {
+                gallery.innerHTML = '<div class="empty-message">No images yet. Upload some images!</div>';
+            }
+        }
+        
+        // Initialize empty state checks
+        checkTodoListEmpty();
+        checkGalleryEmpty();
+        
+        // Drag and drop functionality
+        const dropArea = document.querySelector('.file-upload-container');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            dropArea.style.backgroundColor = '#e0e7ff';
+            dropArea.style.borderColor = '#3b82f6';
+        }
+        
+        function unhighlight() {
+            dropArea.style.backgroundColor = '#f8f9ff';
+            dropArea.style.borderColor = '#1a2a6c';
+        }
+        
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            fileInput.files = files;
+            uploadedFiles = Array.from(files);
+            
+            if (uploadedFiles.length > 0) {
+                uploadBtn.textContent = `Upload ${uploadedFiles.length} Image(s)`;
+            }
+        }
+    </script>
+</body>
+</html>
